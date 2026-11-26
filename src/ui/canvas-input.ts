@@ -75,6 +75,8 @@ export function initCanvasInput(app: App, view: CanvasView): CanvasInput {
   };
   canvas.addEventListener('pointerup', finish);
   canvas.addEventListener('pointercancel', finish);
+  // If the browser drops the capture without a pointerup, the stroke still ends.
+  canvas.addEventListener('lostpointercapture', finish);
   canvas.addEventListener('pointerleave', () => {
     if (pointerId !== null) return;
     view.hover = null;
