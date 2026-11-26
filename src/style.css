@@ -929,9 +929,9 @@ input[type='range'] {
     justify-content: center;
   }
 
+  /* The rail wraps onto two rows here, so a divider would end up dangling at a row's end. */
   .rail-sep {
-    width: 1px;
-    height: 28px;
+    display: none;
   }
 
   .tool {
@@ -988,6 +988,11 @@ input[type='range'] {
   .tool-key,
   .hint-mouse {
     display: none;
+  }
+
+  /* Swiping scrolls the strip; the cut-off last swatch already shows there is more. */
+  .strip-swatches {
+    scrollbar-width: none;
   }
 
   .hint-touch {
