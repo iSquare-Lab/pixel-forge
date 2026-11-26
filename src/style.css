@@ -1,20 +1,4 @@
-/* Fonts bundled from @fontsource (SIL OFL 1.1), Latin subsets only. */
-@font-face {
-  font-family: 'Space Grotesk Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 300 700;
-  src: url('../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2')
-    format('woff2-variations');
-}
-
-@font-face {
-  font-family: 'Silkscreen';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url('../node_modules/@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2') format('woff2');
-}
+/* Fonts: Space Grotesk and Silkscreen from @fontsource (SIL OFL 1.1), imported in main.ts. */
 
 :root {
   --font-ui: 'Space Grotesk Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -58,9 +42,9 @@
     --accent-soft: #3a2119;
     --focus: #ff9370;
     --stage: #0c0a11;
-    --check-a: #3d384a;
-    --check-b: #34303f;
-    --grid-line: rgba(255, 255, 255, 0.07);
+    --check-a: #57516a;
+    --check-b: #4a4559;
+    --grid-line: rgba(255, 255, 255, 0.1);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -18px rgb(0 0 0 / 0.7);
     --warning: #fdba74;
 
@@ -82,9 +66,9 @@
   --accent-soft: #3a2119;
   --focus: #ff9370;
   --stage: #0c0a11;
-  --check-a: #3d384a;
-  --check-b: #34303f;
-  --grid-line: rgba(255, 255, 255, 0.07);
+  --check-a: #57516a;
+  --check-b: #4a4559;
+  --grid-line: rgba(255, 255, 255, 0.1);
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 14px 34px -18px rgb(0 0 0 / 0.7);
   --warning: #fdba74;
 
@@ -403,12 +387,12 @@ button {
 
 .tool-key {
   position: absolute;
-  right: 4px;
+  right: 3px;
   bottom: 2px;
   font-family: var(--font-pixel);
-  font-size: 8px;
+  font-size: 11px;
   line-height: 1;
-  opacity: 0.8;
+  color: var(--muted);
 }
 
 .stage-col {
@@ -489,6 +473,43 @@ button {
 
 .status-hint {
   text-align: right;
+}
+
+.hint-touch {
+  display: none;
+}
+
+/* ---------- colour strip (phones) ---------- */
+
+.colour-strip {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.strip-current {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--text);
+  border-radius: 10px;
+  background: var(--swatch, transparent);
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+
+.strip-swatches {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.strip-swatches .swatch {
+  flex: none;
+  width: 40px;
+  height: 40px;
 }
 
 /* ---------- frames ---------- */
@@ -780,6 +801,10 @@ input[type='range'] {
   color: var(--muted);
 }
 
+.export-size.is-warning {
+  color: var(--warning);
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -881,7 +906,7 @@ input[type='range'] {
 
   .save-status,
   .divider,
-  .status-hint {
+  .hint-mouse {
     display: none;
   }
 
@@ -922,6 +947,51 @@ input[type='range'] {
 
   .example-text {
     font-size: 12.5px;
+  }
+}
+
+/* Phones and touch screens: 40 px targets, the colour strip, room for the host's corner button. */
+@media (max-width: 600px), (pointer: coarse) {
+  .btn,
+  .btn-sm,
+  .select,
+  .text-input {
+    height: 40px;
+  }
+
+  .btn-icon,
+  .btn-sm.btn-icon {
+    width: 40px;
+  }
+
+  .swatches {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  }
+
+  input[type='range'] {
+    height: 40px;
+  }
+}
+
+@media (max-width: 600px) {
+  .colour-strip {
+    display: flex;
+  }
+
+  /* Keeps the last panel clear of the round button hosts put in the bottom-right corner. */
+  .workspace {
+    padding-bottom: 72px;
+  }
+}
+
+@media (pointer: coarse) {
+  .tool-key,
+  .hint-mouse {
+    display: none;
+  }
+
+  .hint-touch {
+    display: inline;
   }
 }
 
