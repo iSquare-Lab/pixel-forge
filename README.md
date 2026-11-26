@@ -1,8 +1,10 @@
 # Pixel Forge
 
+![Pixel Forge in dark theme: the bouncing slime example being edited, with sparkles added on frame 3, onion skin, the frames strip and the live preview.](docs/screenshot-dark.png)
+
 Pixel Forge is a small pixel art and sprite animation editor that runs entirely in the browser.
 
-Screenshots: [dark theme](docs/screenshot-dark.png).
+Screenshots: [dark theme](docs/screenshot-dark.png), [light theme with the Export dialog](docs/screenshot-light.png).
 
 - **Canvas** from 8 × 8 to 64 × 64 pixels (New: start blank, or resize and keep the drawing centred).
 - **Tools**: pencil, eraser, flood fill, line, rectangle (hold Shift for a filled one) and colour picker.
@@ -62,7 +64,7 @@ npm run preview    # serve dist/
   resize, sprite sheet layout, export plans and limits, shortcuts, colours and palettes, the GIF header and blocks,
   an independent LZW decoder that checks every pixel round-trips, storage and the example data.
 
-`icon.svg` is the app icon; the page uses it as its favicon too.
+`icon.svg` is the app icon; the page uses it as its favicon too. `docs/icon.png` is a 512 × 512 copy for places that need a bitmap.
 
 ## Sources and licences
 
