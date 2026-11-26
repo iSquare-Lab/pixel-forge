@@ -6,7 +6,7 @@ export interface Point {
 }
 
 /**
- * 4-connected flood fill (scanline-free stack version). Replaces the contiguous region that has the
+ * 4-connected flood fill (iterative, stack-based). Replaces the contiguous region that has the
  * colour at (x, y) with `color`. Returns how many pixels changed.
  */
 export function floodFill(frame: Frame, width: number, height: number, x: number, y: number, color: number): number {

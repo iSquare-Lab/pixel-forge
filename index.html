@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#121019" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#canvas">Skip to the canvas</a>
@@ -33,7 +33,7 @@
 
     <main class="workspace">
       <h1 class="sr-only">Pixel Forge</h1>
-      <div class="rail" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
+      <div class="rail" id="rail" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical">
         <div class="rail-group" id="tool-buttons"></div>
         <span class="rail-sep" aria-hidden="true"></span>
         <div class="rail-group">
@@ -54,13 +54,20 @@
             id="canvas"
             class="canvas"
             tabindex="0"
+            role="application"
             aria-label="Drawing canvas. Arrow keys move the cursor, Space or Enter uses the tool, Escape cancels a line or rectangle."
             aria-describedby="status-pos"
           ></canvas>
         </div>
+        <div class="colour-strip" id="colour-strip" role="group" aria-label="Quick colours">
+          <button type="button" class="strip-current" id="strip-current" aria-label="Current colour. Pick another colour"></button>
+          <div class="strip-swatches" id="strip-swatches"></div>
+        </div>
         <div class="statusbar">
-          <span id="status-pos" aria-live="polite">16 × 16</span>
-          <span class="status-hint">Left click draws · right click erases · Shift fills rectangles</span>
+          <span id="status-pos">16 × 16</span>
+          <span class="sr-only" id="canvas-announce" aria-live="polite"></span>
+          <span class="status-hint hint-mouse">Left click draws · right click erases · Shift fills rectangles · Arrow keys + Space draw on the focused canvas</span>
+          <span class="status-hint hint-touch">Tap or drag to draw · the Eraser tool erases</span>
         </div>
         <section class="frames" aria-labelledby="frames-title">
           <div class="frames-head">
