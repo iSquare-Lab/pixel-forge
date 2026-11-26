@@ -1,4 +1,4 @@
-import { FPS_MAX, FPS_MIN, MAX_SIZE, MIN_SIZE, TRANSPARENT, type Frame, type Sprite } from './model';
+import { FPS_MAX, FPS_MIN, MAX_FRAMES, MAX_SIZE, MIN_SIZE, TRANSPARENT, type Frame, type Sprite } from './model';
 import { CUSTOM_ID, CUSTOM_LIMIT, PRESETS } from './palettes';
 
 const DEFAULT_FPS = 8;
@@ -47,6 +47,7 @@ export function decodeFrame(text: string, length: number): Frame | null {
     const value = star === -1 ? token : token.slice(star + 1);
     if (!/^\d+$/.test(count)) return null;
     const run = Number(count);
+    // A zero run adds no pixels, so "0*" can only come from damaged data.
     if (run < 1) return null;
     let color: number;
     if (value === '-') color = TRANSPARENT;
@@ -86,7 +87,7 @@ export function deserializeProject(text: string): SavedProject | null {
   const width = w as number;
   const height = h as number;
   if (width < MIN_SIZE || width > MAX_SIZE || height < MIN_SIZE || height > MAX_SIZE) return null;
-  if (!Array.isArray(data.frames) || data.frames.length === 0 || data.frames.length > 256) return null;
+  if (!Array.isArray(data.frames) || data.frames.length === 0 || data.frames.length > MAX_FRAMES) return null;
   const frames: Frame[] = [];
   for (const encoded of data.frames) {
     if (typeof encoded !== 'string') return null;
@@ -127,21 +128,50 @@ function readPaletteId(value: unknown): string {
   return DEFAULT_PALETTE;
 }
 
-const KEY = 'pixel-forge:project';
+export const PROJECT_KEY = 'pixel-forge:project';
+/** Where a saved project that could not be read is kept, so a bad load never loses it. */
+export const BACKUP_KEY = 'pixel-forge:project-backup';
 
-export function loadProject(): SavedProject | null {
+export type LoadResult =
+  | { status: 'loaded'; project: SavedProject }
+  /** Nothing saved yet, or storage is blocked: start with the example. */
+  | { status: 'empty' }
+  /** A saved project could not be read; its text is kept under BACKUP_KEY (backedUp says if that worked). */
+  | { status: 'damaged'; backedUp: boolean };
+
+type ProjectStorage = Pick<Storage, 'getItem' | 'setItem'>;
+
+function browserStorage(): ProjectStorage | null {
   try {
-    const text = window.localStorage.getItem(KEY);
-    return text ? deserializeProject(text) : null;
+    return window.localStorage;
   } catch {
     return null;
   }
 }
 
-/** Returns false when storage is unavailable or full. */
-export function saveProject(project: SavedProject): boolean {
+export function loadProject(storage: ProjectStorage | null = browserStorage()): LoadResult {
+  let text: string | null;
   try {
-    window.localStorage.setItem(KEY, serializeProject(project));
+    text = storage ? storage.getItem(PROJECT_KEY) : null;
+  } catch {
+    return { status: 'empty' };
+  }
+  if (!text) return { status: 'empty' };
+  const project = deserializeProject(text);
+  if (project) return { status: 'loaded', project };
+  try {
+    storage?.setItem(BACKUP_KEY, text);
+    return { status: 'damaged', backedUp: true };
+  } catch {
+    return { status: 'damaged', backedUp: false };
+  }
+}
+
+/** Returns false when storage is unavailable or full. */
+export function saveProject(project: SavedProject, storage: ProjectStorage | null = browserStorage()): boolean {
+  if (!storage) return false;
+  try {
+    storage.setItem(PROJECT_KEY, serializeProject(project));
     return true;
   } catch {
     return false;

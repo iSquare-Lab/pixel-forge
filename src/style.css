@@ -418,6 +418,32 @@ button {
   display: none;
 }
 
+.load-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--warning);
+  background: var(--surface);
+  color: var(--warning);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.load-notice[hidden] {
+  display: none;
+}
+
+.load-notice span {
+  flex: 1;
+  min-width: 0;
+}
+
+.load-notice .btn {
+  color: var(--text);
+}
+
 .example-tag {
   font-family: var(--font-pixel);
   font-size: 11px;
@@ -604,6 +630,12 @@ button {
 .frame.is-current .frame-num {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.frames-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 /* ---------- side ---------- */

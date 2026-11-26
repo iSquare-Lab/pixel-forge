@@ -1,5 +1,6 @@
 import { History } from './history';
 import {
+  MAX_FRAMES,
   TRANSPARENT,
   cloneSprite,
   createFrame,
@@ -215,7 +216,13 @@ export class Editor {
     this.frame = Math.max(0, Math.min(this.sprite.frames.length - 1, index));
   }
 
+  /** False once the project holds MAX_FRAMES frames. */
+  get canAddFrame(): boolean {
+    return this.sprite.frames.length < MAX_FRAMES;
+  }
+
   addFrame(): Change {
+    if (!this.canAddFrame) return 'none';
     return this.structural(() => {
       this.sprite.frames.splice(this.frame + 1, 0, createFrame(this.sprite.width, this.sprite.height));
       this.frame += 1;
@@ -223,6 +230,7 @@ export class Editor {
   }
 
   duplicateFrame(): Change {
+    if (!this.canAddFrame) return 'none';
     return this.structural(() => {
       this.sprite.frames.splice(this.frame + 1, 0, this.currentFrame.slice());
       this.frame += 1;
@@ -254,7 +262,11 @@ export class Editor {
     return this.replace(createSprite(this.sprite.width, this.sprite.height));
   }
 
+  /** Starts a blank canvas; nothing happens when the canvas already is a blank one of that size. */
   newBlank(size: number): Change {
+    const { width, height, frames } = this.sprite;
+    const blank = frames.length === 1 && frames[0].every((c) => c === TRANSPARENT);
+    if (blank && width === size && height === size && this.example === 'none') return 'none';
     return this.replace(createSprite(size, size));
   }
 

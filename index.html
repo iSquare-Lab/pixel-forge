@@ -44,6 +44,10 @@
       </div>
 
       <section class="stage-col" aria-label="Canvas">
+        <div class="load-notice" id="load-notice" role="alert" hidden>
+          <span id="load-notice-text"></span>
+          <button type="button" class="btn btn-sm" id="load-notice-close">Dismiss</button>
+        </div>
         <div class="example-banner" id="example-banner" hidden>
           <span class="example-tag">Example</span>
           <span class="example-text">Bouncing slime, 8 frames. Draw on it, or clear it and start your own.</span>
@@ -75,12 +79,13 @@
             <div class="frames-actions">
               <button type="button" class="btn btn-icon btn-sm" id="frame-left" aria-label="Move frame earlier" title="Move earlier"><span data-icon="left"></span></button>
               <button type="button" class="btn btn-icon btn-sm" id="frame-right" aria-label="Move frame later" title="Move later"><span data-icon="right"></span></button>
-              <button type="button" class="btn btn-icon btn-sm" id="frame-dup" aria-label="Duplicate frame" title="Duplicate frame"><span data-icon="copy"></span></button>
+              <button type="button" class="btn btn-icon btn-sm" id="frame-dup" aria-describedby="frames-note" aria-label="Duplicate frame" title="Duplicate frame"><span data-icon="copy"></span></button>
               <button type="button" class="btn btn-icon btn-sm" id="frame-del" aria-label="Delete frame" title="Delete frame"><span data-icon="trash"></span></button>
-              <button type="button" class="btn btn-sm" id="frame-add"><span data-icon="plus"></span><span>Frame</span></button>
+              <button type="button" class="btn btn-sm" id="frame-add" aria-describedby="frames-note"><span data-icon="plus"></span><span>Frame</span></button>
             </div>
           </div>
           <ol class="frame-list" id="frame-list" aria-label="Animation frames"></ol>
+          <p class="frames-note" id="frames-note" hidden></p>
         </section>
       </section>
 

@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { EXAMPLE_SHAPES, createExampleSprite } from '../src/example';
 import { TRANSPARENT } from '../src/model';
-import { decodeFrame, deserializeProject, encodeFrame, serializeProject } from '../src/storage';
+import { MAX_FRAMES } from '../src/model';
+import {
+  BACKUP_KEY,
+  PROJECT_KEY,
+  decodeFrame,
+  deserializeProject,
+  encodeFrame,
+  loadProject,
+  saveProject,
+  serializeProject,
+} from '../src/storage';
 
 describe('example sprite', () => {
   it('has 16-pixel rows in every shape', () => {
@@ -71,5 +81,57 @@ describe('loading a saved project', () => {
     expect(decodeFrame('+3*-', 3)).toBeNull();
     expect(decodeFrame('0*-,3*-', 3)).toBeNull();
     expect(decodeFrame('3*-', 3)).toEqual(new Int32Array([TRANSPARENT, TRANSPARENT, TRANSPARENT]));
+  });
+});
+
+const savedWithFrames = (count: number) =>
+  JSON.stringify({ v: 1, w: 8, h: 8, frames: Array.from({ length: count }, () => '64*-') });
+
+describe('frame limit and damaged saves', () => {
+  it(`loads up to ${MAX_FRAMES} frames and rejects more`, () => {
+    expect(deserializeProject(savedWithFrames(MAX_FRAMES))?.sprite.frames).toHaveLength(MAX_FRAMES);
+    expect(deserializeProject(savedWithFrames(MAX_FRAMES + 1))).toBeNull();
+  });
+
+  class FakeStorage {
+    items = new Map<string, string>();
+    failWrites = false;
+    failReads = false;
+    getItem(key: string): string | null {
+      if (this.failReads) throw new Error('blocked');
+      return this.items.get(key) ?? null;
+    }
+    setItem(key: string, value: string): void {
+      if (this.failWrites) throw new Error('full');
+      this.items.set(key, value);
+    }
+  }
+
+  it('says when nothing is saved or storage is blocked', () => {
+    const storage = new FakeStorage();
+    expect(loadProject(storage)).toEqual({ status: 'empty' });
+    storage.failReads = true;
+    expect(loadProject(storage)).toEqual({ status: 'empty' });
+    expect(loadProject(null)).toEqual({ status: 'empty' });
+  });
+
+  it('round-trips through storage', () => {
+    const storage = new FakeStorage();
+    const sprite = createExampleSprite();
+    expect(saveProject({ sprite, fps: 8, isExample: true, customPalette: [], paletteId: 'forge16' }, storage)).toBe(true);
+    const result = loadProject(storage);
+    expect(result.status).toBe('loaded');
+    expect(saveProject({ sprite, fps: 8, isExample: true, customPalette: [], paletteId: 'forge16' }, null)).toBe(false);
+  });
+
+  it('keeps a copy of a save it cannot read instead of dropping it', () => {
+    const storage = new FakeStorage();
+    const damaged = savedWithFrames(MAX_FRAMES + 1);
+    storage.items.set(PROJECT_KEY, damaged);
+    expect(loadProject(storage)).toEqual({ status: 'damaged', backedUp: true });
+    expect(storage.items.get(BACKUP_KEY)).toBe(damaged);
+    expect(storage.items.get(PROJECT_KEY)).toBe(damaged);
+    storage.failWrites = true;
+    expect(loadProject(storage)).toEqual({ status: 'damaged', backedUp: false });
   });
 });

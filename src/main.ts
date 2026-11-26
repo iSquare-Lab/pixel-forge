@@ -8,7 +8,7 @@ import { SIZES } from './model';
 import { CUSTOM_DEFAULT } from './palettes';
 import { CanvasView } from './render';
 import { shortcutFor } from './shortcuts';
-import { loadProject, saveProject } from './storage';
+import { BACKUP_KEY, loadProject, saveProject } from './storage';
 import { initTheme, type Theme } from './theme';
 import type { App, Settings } from './ui/app';
 import { initCanvasInput } from './ui/canvas-input';
@@ -21,7 +21,8 @@ import { initToolbar } from './ui/toolbar';
 
 /* ---------- state ---------- */
 
-const saved = loadProject();
+const loaded = loadProject();
+const saved = loaded.status === 'loaded' ? loaded.project : null;
 const editor = new Editor({
   sprite: saved?.sprite ?? createExampleSprite(),
   isExample: saved ? saved.isExample : true,
@@ -151,7 +152,10 @@ els.newDialog.addEventListener('close', () => {
   const size = Number(els.newSize.value);
   els.newDialog.returnValue = '';
   if (choice === 'blank') {
-    editor.newBlank(size);
+    if (editor.newBlank(size) === 'none') {
+      toast(`The canvas is already blank at ${size} × ${size}`);
+      return;
+    }
     app.framesChanged();
     toast(`New ${size} × ${size} canvas`);
   } else if (choice === 'resize' && editor.resize(size) !== 'none') {
@@ -221,6 +225,17 @@ app.setColor(editor.color);
 showBanner();
 canvasInput.showSize();
 els.saveStatus.textContent = saved ? 'Saved in this browser' : 'Changes save in this browser';
+if (loaded.status === 'damaged') {
+  const notice = $('load-notice');
+  $('load-notice-text').textContent = loaded.backedUp
+    ? `Your saved drawing could not be read, so the example opened instead. The saved copy is kept in this browser under "${BACKUP_KEY}".`
+    : 'Your saved drawing could not be read, so the example opened instead.';
+  notice.hidden = false;
+  $('load-notice-close').addEventListener('click', () => {
+    notice.hidden = true;
+    view.canvas.focus();
+  });
+}
 view.fit();
 frames.render();
 updateHistoryButtons();

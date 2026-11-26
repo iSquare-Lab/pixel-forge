@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Editor, HISTORY_LIMIT } from '../src/editor';
 import { createExampleSprite } from '../src/example';
 import { History } from '../src/history';
-import { TRANSPARENT, createSprite } from '../src/model';
+import { MAX_FRAMES, TRANSPARENT, createSprite } from '../src/model';
 
 const RED = 0xff0000;
 const BLUE = 0x0000ff;
@@ -201,6 +201,16 @@ describe('the example', () => {
     expect(e.example).toBe('none');
   });
 
+  it('skips New when the canvas already is blank at that size', () => {
+    const e = blank(16);
+    expect(e.newBlank(16)).toBe('none');
+    expect(e.history.size).toBe(0);
+    expect(e.newBlank(32)).toBe('frames');
+    expect(e.history.size).toBe(1);
+    stroke(e, [[0, 0]]);
+    expect(e.newBlank(32)).toBe('frames');
+  });
+
   it('is replaced by New and by Resize', () => {
     const e = example();
     e.newBlank(32);
@@ -231,6 +241,23 @@ describe('frames', () => {
     expect(e.sprite.frames).toHaveLength(2);
     e.undo();
     expect(e.sprite.frames).toHaveLength(3);
+  });
+
+  it(`stops adding and duplicating at ${MAX_FRAMES} frames`, () => {
+    const e = blank();
+    for (let i = 1; i < MAX_FRAMES - 1; i += 1) e.addFrame();
+    expect(e.sprite.frames).toHaveLength(MAX_FRAMES - 1);
+    expect(e.canAddFrame).toBe(true);
+    expect(e.duplicateFrame()).toBe('frames');
+    expect(e.sprite.frames).toHaveLength(MAX_FRAMES);
+    expect(e.canAddFrame).toBe(false);
+    const steps = e.history.size;
+    expect(e.addFrame()).toBe('none');
+    expect(e.duplicateFrame()).toBe('none');
+    expect(e.sprite.frames).toHaveLength(MAX_FRAMES);
+    expect(e.history.size).toBe(steps);
+    e.deleteFrame();
+    expect(e.canAddFrame).toBe(true);
   });
 
   it('never deletes the last frame', () => {

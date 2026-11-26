@@ -1,4 +1,5 @@
 import type { Change } from '../editor';
+import { MAX_FRAMES } from '../model';
 import { drawThumb } from '../render';
 import type { App } from './app';
 import { $ } from './dom';
@@ -18,6 +19,9 @@ export function initFramesPanel(app: App): FramesPanel {
   const left = $<HTMLButtonElement>('frame-left');
   const right = $<HTMLButtonElement>('frame-right');
   const del = $<HTMLButtonElement>('frame-del');
+  const add = $<HTMLButtonElement>('frame-add');
+  const dup = $<HTMLButtonElement>('frame-dup');
+  const note = $('frames-note');
 
   const currentButton = (): HTMLButtonElement | null =>
     list.querySelector<HTMLButtonElement>(`[data-frame="${app.editor.frame}"]`);
@@ -36,6 +40,11 @@ export function initFramesPanel(app: App): FramesPanel {
     del.disabled = sprite.frames.length <= 1;
     left.disabled = frame === 0;
     right.disabled = frame === sprite.frames.length - 1;
+    const full = !app.editor.canAddFrame;
+    add.disabled = full;
+    dup.disabled = full;
+    note.hidden = !full;
+    note.textContent = full ? `${MAX_FRAMES} frames is the most a project holds. Delete one to add another.` : '';
   }
 
   const panel: FramesPanel = {
@@ -70,8 +79,8 @@ export function initFramesPanel(app: App): FramesPanel {
       if (button.disabled) currentButton()?.focus();
     });
   };
-  action($('frame-add'), () => app.editor.addFrame());
-  action($('frame-dup'), () => app.editor.duplicateFrame());
+  action(add, () => app.editor.addFrame());
+  action(dup, () => app.editor.duplicateFrame());
   action(del, () => app.editor.deleteFrame());
   action(left, () => app.editor.moveFrame(-1));
   action(right, () => app.editor.moveFrame(1));

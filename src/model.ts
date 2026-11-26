@@ -13,6 +13,9 @@ export const SIZES = [8, 16, 24, 32, 48, 64] as const;
 export const MIN_SIZE = 8;
 export const MAX_SIZE = 64;
 
+/** The most frames a project holds (and the most a saved project may have). */
+export const MAX_FRAMES = 256;
+
 /** Preview and GIF speed range, in frames per second. */
 export const FPS_MIN = 1;
 export const FPS_MAX = 24;
