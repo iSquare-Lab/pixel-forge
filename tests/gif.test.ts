@@ -145,7 +145,7 @@ describe('GIF encoder', () => {
     const gif = parseGif(still);
     expect(gif.loop).toBeNull();
     expect(gif.tableSize).toBe(2);
-    expect(gif.frames[0].indices).toEqual(new Array(64).fill(0));
+    expect(gif.frames[0].indices).toEqual(Array.from({ length: 64 }, () => 0));
   });
 
   it('maps more than 255 colours to the nearest kept colour', () => {

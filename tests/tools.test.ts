@@ -14,7 +14,7 @@ function rowsOf(frame: Int32Array, width: number) {
   const back: Record<number, string> = { [TRANSPARENT]: '.', 0x111111: '#', 0xff0000: 'x', 0x00ff00: 'o' };
   const rows: string[] = [];
   for (let y = 0; y < frame.length / width; y += 1) {
-    rows.push([...frame.slice(y * width, y * width + width)].map((c) => back[c] ?? '?').join(''));
+    rows.push(Array.from(frame.slice(y * width, y * width + width), (c) => back[c] ?? '?').join(''));
   }
   return rows;
 }

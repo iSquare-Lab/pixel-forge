@@ -82,9 +82,9 @@ export function deserializeProject(text: string): SavedProject | null {
   if (width < MIN_SIZE || width > MAX_SIZE || height < MIN_SIZE || height > MAX_SIZE) return null;
   if (!Array.isArray(data.frames) || data.frames.length === 0 || data.frames.length > 256) return null;
   const frames: Frame[] = [];
-  for (const text of data.frames) {
-    if (typeof text !== 'string') return null;
-    const frame = decodeFrame(text, width * height);
+  for (const encoded of data.frames) {
+    if (typeof encoded !== 'string') return null;
+    const frame = decodeFrame(encoded, width * height);
     if (!frame) return null;
     frames.push(frame);
   }
