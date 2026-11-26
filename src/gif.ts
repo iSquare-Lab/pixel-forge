@@ -17,11 +17,29 @@ export interface GifOptions {
   loops?: number;
 }
 
-class ByteWriter {
-  private bytes: number[] = [];
+/** Appends bytes to a Uint8Array that doubles in size when full (a number[] costs 8+ bytes per byte). */
+export class ByteWriter {
+  private bytes: Uint8Array;
+  private length = 0;
+
+  constructor(initialSize = 1024) {
+    this.bytes = new Uint8Array(Math.max(16, initialSize));
+  }
+
+  private ensure(extra: number): void {
+    const needed = this.length + extra;
+    if (needed <= this.bytes.length) return;
+    let size = this.bytes.length * 2;
+    while (size < needed) size *= 2;
+    const grown = new Uint8Array(size);
+    grown.set(this.bytes.subarray(0, this.length));
+    this.bytes = grown;
+  }
 
   byte(value: number): void {
-    this.bytes.push(value & 0xff);
+    this.ensure(1);
+    this.bytes[this.length] = value & 0xff;
+    this.length += 1;
   }
 
   u16(value: number): void {
@@ -33,12 +51,15 @@ class ByteWriter {
     for (let i = 0; i < text.length; i += 1) this.byte(text.charCodeAt(i));
   }
 
-  array(values: ArrayLike<number>): void {
-    for (let i = 0; i < values.length; i += 1) this.byte(values[i]);
+  bytesFrom(values: Uint8Array): void {
+    this.ensure(values.length);
+    this.bytes.set(values, this.length);
+    this.length += values.length;
   }
 
+  /** The bytes written so far (a view, no copy). */
   result(): Uint8Array {
-    return Uint8Array.from(this.bytes);
+    return this.bytes.subarray(0, this.length);
   }
 }
 
@@ -100,7 +121,7 @@ export function buildColorTable(frames: Frame[]): ColorTable {
 
 /** GIF-flavoured LZW: variable code size up to 12 bits, LSB-first bit packing. */
 export function lzwEncode(indices: ArrayLike<number>, minCodeSize: number): Uint8Array {
-  const out: number[] = [];
+  const out = new ByteWriter(Math.max(64, indices.length >> 1));
   let bitBuffer = 0;
   let bitCount = 0;
   const clearCode = 1 << minCodeSize;
@@ -113,7 +134,7 @@ export function lzwEncode(indices: ArrayLike<number>, minCodeSize: number): Uint
     bitBuffer |= code << bitCount;
     bitCount += codeSize;
     while (bitCount >= 8) {
-      out.push(bitBuffer & 0xff);
+      out.byte(bitBuffer);
       bitBuffer >>>= 8;
       bitCount -= 8;
     }
@@ -122,8 +143,8 @@ export function lzwEncode(indices: ArrayLike<number>, minCodeSize: number): Uint
   emit(clearCode);
   if (indices.length === 0) {
     emit(eoiCode);
-    if (bitCount > 0) out.push(bitBuffer & 0xff);
-    return Uint8Array.from(out);
+    if (bitCount > 0) out.byte(bitBuffer);
+    return out.result();
   }
 
   let prefix = indices[0];
@@ -153,8 +174,8 @@ export function lzwEncode(indices: ArrayLike<number>, minCodeSize: number): Uint
   // code width it reads the end code one bit wider, so the encoder must widen here too.
   if (nextCode >= 1 << codeSize && codeSize < 12) codeSize += 1;
   emit(eoiCode);
-  if (bitCount > 0) out.push(bitBuffer & 0xff);
-  return Uint8Array.from(out);
+  if (bitCount > 0) out.byte(bitBuffer);
+  return out.result();
 }
 
 function scaleIndices(indices: Uint8Array, width: number, height: number, scale: number): Uint8Array {
@@ -180,7 +201,7 @@ export function encodeGif({ width, height, frames, delayCs, scale = 1, loops = 0
   const tableSize = 1 << tableBits;
   const minCodeSize = Math.max(2, tableBits);
 
-  const w = new ByteWriter();
+  const w = new ByteWriter(64 * 1024);
   w.ascii('GIF89a');
   w.u16(outW);
   w.u16(outH);
@@ -231,7 +252,7 @@ export function encodeGif({ width, height, frames, delayCs, scale = 1, loops = 0
     for (let offset = 0; offset < data.length; offset += 255) {
       const block = data.subarray(offset, offset + 255);
       w.byte(block.length);
-      w.array(block);
+      w.bytesFrom(block);
     }
     w.byte(0);
   }
