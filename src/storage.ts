@@ -1,4 +1,8 @@
-import { MAX_SIZE, MIN_SIZE, TRANSPARENT, type Frame, type Sprite } from './model';
+import { FPS_MAX, FPS_MIN, MAX_SIZE, MIN_SIZE, TRANSPARENT, type Frame, type Sprite } from './model';
+import { CUSTOM_ID, CUSTOM_LIMIT, PRESETS } from './palettes';
+
+const DEFAULT_FPS = 8;
+const DEFAULT_PALETTE = 'forge16';
 
 export interface SavedProject {
   sprite: Sprite;
@@ -39,9 +43,11 @@ export function decodeFrame(text: string, length: number): Frame | null {
   let i = 0;
   for (const token of text.split(',')) {
     const star = token.indexOf('*');
-    const run = star === -1 ? 1 : Number.parseInt(token.slice(0, star), 10);
+    const count = star === -1 ? '1' : token.slice(0, star);
     const value = star === -1 ? token : token.slice(star + 1);
-    if (!Number.isInteger(run) || run < 1) return null;
+    if (!/^\d+$/.test(count)) return null;
+    const run = Number(count);
+    if (run < 1) return null;
     let color: number;
     if (value === '-') color = TRANSPARENT;
     else if (/^[0-9a-f]{6}$/.test(value)) color = Number.parseInt(value, 16);
@@ -88,15 +94,37 @@ export function deserializeProject(text: string): SavedProject | null {
     if (!frame) return null;
     frames.push(frame);
   }
-  const fps = typeof data.fps === 'number' && data.fps >= 1 && data.fps <= 30 ? Math.round(data.fps) : 8;
-  const custom = Array.isArray(data.custom) ? data.custom.filter((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) : [];
   return {
     sprite: { width, height, frames },
-    fps,
+    fps: readFps(data.fps),
     isExample: data.example === true,
-    customPalette: custom,
-    paletteId: typeof data.palette === 'string' ? data.palette : 'forge16',
+    customPalette: readCustomPalette(data.custom),
+    paletteId: readPaletteId(data.palette),
   };
+}
+
+/** The preview speed, rounded and kept inside the slider's range. */
+function readFps(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_FPS;
+  return Math.min(FPS_MAX, Math.max(FPS_MIN, Math.round(value)));
+}
+
+/** Valid "#rrggbb" colours, lowercased (swatches compare lowercase hex), without repeats, at most CUSTOM_LIMIT. */
+function readCustomPalette(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const colors: string[] = [];
+  for (const c of value) {
+    if (typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) continue;
+    const hex = c.toLowerCase();
+    if (!colors.includes(hex)) colors.push(hex);
+    if (colors.length === CUSTOM_LIMIT) break;
+  }
+  return colors;
+}
+
+function readPaletteId(value: unknown): string {
+  if (value === CUSTOM_ID || PRESETS.some((p) => p.id === value)) return value as string;
+  return DEFAULT_PALETTE;
 }
 
 const KEY = 'pixel-forge:project';

@@ -41,3 +41,35 @@ describe('project storage', () => {
     expect(decodeFrame('2*zzzzzz', 2)).toBeNull();
   });
 });
+
+describe('loading a saved project', () => {
+  const frames = ['64*-'];
+  const load = (extra: Record<string, unknown>) =>
+    deserializeProject(JSON.stringify({ v: 1, w: 8, h: 8, frames, example: false, ...extra }));
+
+  it('keeps the preview speed inside the slider range (1 to 24)', () => {
+    expect(load({ fps: 30 })?.fps).toBe(24);
+    expect(load({ fps: 0 })?.fps).toBe(1);
+    expect(load({ fps: 12.4 })?.fps).toBe(12);
+    expect(load({ fps: 'fast' })?.fps).toBe(8);
+    expect(load({})?.fps).toBe(8);
+  });
+
+  it('falls back to Forge 16 for an unknown palette', () => {
+    expect(load({ palette: 'dusk8' })?.paletteId).toBe('dusk8');
+    expect(load({ palette: 'custom' })?.paletteId).toBe('custom');
+    expect(load({ palette: 'gone' })?.paletteId).toBe('forge16');
+    expect(load({ palette: 7 })?.paletteId).toBe('forge16');
+  });
+
+  it('lowercases My palette colours and drops invalid ones and repeats', () => {
+    expect(load({ custom: ['#ABCDEF', '#abcdef', 'red', 5, '#123456'] })?.customPalette).toEqual(['#abcdef', '#123456']);
+  });
+
+  it('rejects run lengths that are not plain numbers', () => {
+    expect(decodeFrame('3abc*-', 3)).toBeNull();
+    expect(decodeFrame('+3*-', 3)).toBeNull();
+    expect(decodeFrame('0*-,3*-', 3)).toBeNull();
+    expect(decodeFrame('3*-', 3)).toEqual(new Int32Array([TRANSPARENT, TRANSPARENT, TRANSPARENT]));
+  });
+});

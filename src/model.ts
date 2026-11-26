@@ -13,6 +13,10 @@ export const SIZES = [8, 16, 24, 32, 48, 64] as const;
 export const MIN_SIZE = 8;
 export const MAX_SIZE = 64;
 
+/** Preview and GIF speed range, in frames per second. */
+export const FPS_MIN = 1;
+export const FPS_MAX = 24;
+
 export function createFrame(width: number, height: number): Frame {
   return new Int32Array(width * height).fill(TRANSPARENT);
 }
@@ -64,4 +68,10 @@ export function hexToColor(hex: string): number | null {
   }
   if (!/^[0-9a-f]{6}$/i.test(text)) return null;
   return Number.parseInt(text, 16);
+}
+
+export function framesEqual(a: Frame, b: Frame): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i += 1) if (a[i] !== b[i]) return false;
+  return true;
 }
