@@ -13,13 +13,14 @@ Screenshots: [dark theme](docs/screenshot-dark.png), [light theme with the Expor
 - **Palettes**: Forge 16, Dusk 8, Moss 4, Ember 6 and Greys 6 (all made for this app), plus **My palette**, which you
   build yourself from any colour (native colour picker or hex). Delete removes a focused colour from My palette.
   On phones a strip of the palette sits right under the canvas.
-- **Frames**: add, duplicate, delete and reorder; an animated preview plays at 1–24 frames per second.
+- **Frames**: add, duplicate, delete and reorder, up to 256 per project; an animated preview plays at 1–24 frames per second.
 - **Undo and redo** (Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z), up to 100 steps. Clicks that change nothing are not undo steps.
 - **Export** the current frame as PNG, all frames as a sprite sheet PNG (up to 8 per row) or an animated GIF, at 1× to
   16× scale. The GIF encoder is written for this app (`src/gif.ts`). Exports too large to build in a browser tab
   (over 16.7 million pixels, or a side over 16,384 px) ask for a smaller scale.
 - **Saved automatically** in this browser (localStorage key `pixel-forge:project`; the theme choice is
-  `pixel-forge:theme`). If storage is blocked the editor still works and says so.
+  `pixel-forge:theme`). If storage is blocked the editor still works and says so. A save that cannot be read is
+  copied to `pixel-forge:project-backup` and the page says so, instead of losing it.
 - The first visit opens an example animation (a bouncing slime, 8 frames, clearly labelled). The label stays while
   you draw on it, so nothing moves under the pointer. "Clear example" or New removes it; Undo brings it back.
 - Keyboard: B pencil, E eraser, G fill, L line, R rectangle, I picker, M mirror, O onion skin, H grid, P play/pause,
