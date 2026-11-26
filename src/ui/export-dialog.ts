@@ -8,6 +8,8 @@ export function initExportDialog(app: App): void {
   const sizeLine = $('export-size');
   const scaleSelect = $<HTMLSelectElement>('export-scale');
   const go = $<HTMLButtonElement>('export-go');
+  /** Shown in the dialog (a toast would sit behind the modal backdrop) until the choice changes. */
+  let failure: string | null = null;
 
   const currentPlan = (): { plan: ExportPlan; scale: number } => {
     const checked = dialog.querySelector<HTMLInputElement>('input[name="format"]:checked');
@@ -20,16 +22,21 @@ export function initExportDialog(app: App): void {
   function update(): void {
     const { plan } = currentPlan();
     let text = plan.summary;
-    if (plan.problem) text += `. ${plan.problem}`;
+    if (failure) text += `. ${failure}`;
+    else if (plan.problem) text += `. ${plan.problem}`;
     else if (plan.slow) text += '. Large file: the page may pause for a few seconds.';
     sizeLine.textContent = text;
-    sizeLine.classList.toggle('is-warning', plan.problem !== null || plan.slow);
+    sizeLine.classList.toggle('is-warning', failure !== null || plan.problem !== null || plan.slow);
     go.disabled = plan.problem !== null;
   }
 
-  dialog.addEventListener('change', update);
+  dialog.addEventListener('change', () => {
+    failure = null;
+    update();
+  });
 
   $('export-btn').addEventListener('click', () => {
+    failure = null;
     update();
     dialog.showModal();
   });
@@ -47,7 +54,9 @@ export function initExportDialog(app: App): void {
           dialog.close('done');
           toast('Download started');
         })
-        .catch(() => toast('Export failed in this browser'))
+        .catch(() => {
+          failure = 'Export failed in this browser. Try a smaller scale or another format.';
+        })
         .finally(() => {
           go.removeAttribute('aria-busy');
           update();

@@ -77,7 +77,6 @@ const SEQUENCE: [string[], number, number][] = [
 
 export const EXAMPLE_SIZE = 16;
 export const EXAMPLE_FPS = 8;
-export const EXAMPLE_NAME = 'Bouncing slime';
 
 export function createExampleSprite(): Sprite {
   const size = EXAMPLE_SIZE;

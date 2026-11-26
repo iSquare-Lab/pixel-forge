@@ -68,6 +68,10 @@ describe('ByteWriter', () => {
     expect(out).toHaveLength(1005);
     expect(out[999]).toBe(999 & 0xff);
     expect([...out.subarray(1000)]).toEqual([1, 2, 3, 0x34, 0x12]);
+    // A copy of exactly the written bytes, not a view into the larger growing buffer.
+    expect(out.buffer.byteLength).toBe(1005);
+    w.byte(7);
+    expect(out).toHaveLength(1005);
   });
 });
 

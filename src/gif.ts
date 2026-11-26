@@ -57,9 +57,9 @@ export class ByteWriter {
     this.length += values.length;
   }
 
-  /** The bytes written so far (a view, no copy). */
+  /** A copy of the bytes written so far, without the spare room the buffer grew. */
   result(): Uint8Array {
-    return this.bytes.subarray(0, this.length);
+    return this.bytes.slice(0, this.length);
   }
 }
 
